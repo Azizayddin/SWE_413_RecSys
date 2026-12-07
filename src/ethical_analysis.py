@@ -11,7 +11,6 @@ ratings = pd.read_csv(DATA_DIR / "ratings.csv")
 
 print("\n========== ETHICAL ANALYSIS ==========")
 
-# 1. POPULARITY BIAS
 
 movie_stats = ratings.groupby("movieId").agg(
     rating_count=("rating", "count"),
@@ -36,14 +35,12 @@ print(
     ].to_string(index=False)
 )
 
-# 2. SIMULATE USER PREFERENCES
 
 favorite_genres = ["Comedy", "Animation"]
 
 print("\n2. FILTER BUBBLE AND DIVERSITY")
 print("User preferences:", favorite_genres)
 
-# Movies matching at least one favorite genre
 matching_movies = movie_stats[
     movie_stats["genres"].apply(
         lambda genres: any(
@@ -57,13 +54,11 @@ matching_movies = matching_movies[
     matching_movies["rating_count"] >= 10
 ]
 
-# Sort by rating and popularity
 matching_movies = matching_movies.sort_values(
     ["average_rating", "rating_count"],
     ascending=False
 )
 
-# 3. STANDARD TOP 10 RECOMMENDATIONS
 
 standard_top10 = matching_movies.head(10).copy()
 
@@ -89,7 +84,6 @@ print(
 print("\nDifferent genres in standard top 10:",
       standard_diversity)
 
-# 4. DIVERSITY-ORIENTED RECOMMENDATIONS
 
 diverse_recommendations = []
 used_genres = set()
@@ -124,13 +118,11 @@ print(
 print("\nDifferent genres in diversity-oriented top 10:",
       diverse_count)
 
-# 5. COMPARISON
 
 print("\n3. DIVERSITY COMPARISON")
 print("Standard recommendation diversity:", standard_diversity)
 print("Diversity-oriented recommendation diversity:", diverse_count)
 
-# 6. POPULARITY VISUALIZATION
 
 chart_data = most_popular.sort_values(
     "rating_count",
