@@ -78,7 +78,45 @@ The contribution of each model can be adjusted using validation results and user
 
 Finding suitable weights requires experimentation. The combined system may also require more computational resources.
 
-## 5. Cold Start Problem
+## 5. Modern Approach: Two-Tower Model
+
+### How It Works
+
+The project adds a Two-Tower neural recommendation model implemented with PyTorch in `src/two_tower.py`. The architecture has separate user and movie towers. Each tower uses an embedding layer and a neural-network component to learn a dense vector representation for its entity.
+
+The model calculates a recommendation score using the dot product of the user embedding and the movie embedding. It is trained on MovieLens rating data to predict user ratings, using Mean Squared Error (MSE) as the loss function.
+
+### Implementation Configuration
+
+| Setting | Value |
+|---|---|
+| Framework | PyTorch |
+| Embedding dimension | 32 |
+| Optimizer | Adam |
+| Learning rate | 0.01 |
+| Epochs | 5 |
+| Loss function | Mean Squared Error (MSE) |
+
+### Recommendation Output
+
+For a selected user, the model scores candidate movies, excludes movies that the user has already rated, and ranks the remaining movies by predicted dot-product score to produce a top-N recommendation list. The project update reports that this recommendation-generation workflow runs successfully.
+
+### Challenges and Limitations
+
+- **Cold start:** ID-based user and movie embeddings require learned representations. A completely new user or movie may not have a trained embedding.
+- **Interaction dependence:** The model learns from historical user-movie ratings. Sparse histories can limit the quality of learned representations.
+- **Limited item features:** The described implementation learns movie representations from movie IDs; it does not report incorporating genres, descriptions, actors, or other movie metadata into the tower.
+- **Training and tuning:** Five epochs and the stated learning rate are the reported configuration, but no hyperparameter search or convergence analysis was supplied.
+- **Evaluation gap:** No Two-Tower-specific RMSE, Precision@10, Recall@10, or full-catalog ranking results were provided. The existing Collaborative Filtering metrics must not be presented as Two-Tower results.
+
+### Proposed Improvements and Trade-offs
+
+- Compare the model with the existing baselines using the same train/test split and candidate-generation protocol. This improves fairness of comparison but requires a consistent evaluation pipeline.
+- Add movie metadata features to the item tower and suitable onboarding or content-based fallback for new users. This may improve cold-start handling, but increases feature engineering and maintenance.
+- Tune embedding size, learning rate, and training duration on a validation set. This may improve quality but adds training cost and risks overfitting if validation is not handled carefully.
+- Monitor ranking quality, latency, and embedding freshness if the model is later served in production. These are proposed practices; the current project remains an offline prototype.
+
+## 6. Cold Start Problem
 
 ### What Is Cold Start?
 
@@ -104,7 +142,7 @@ Popularity-Based recommendations can also be used until enough user rating data 
 - The current implementation simulates user preferences; it does not include a real registration or survey interface.
 - The system still needs time to collect enough user interactions.
 
-## 6. Ethical Issues in Recommendation Systems
+## 7. Ethical Issues in Recommendation Systems
 
 Recommendation systems can create ethical challenges that affect user experience, fairness, and content diversity.
 
@@ -164,7 +202,7 @@ The application can display short explanations such as "Recommended because you 
 
 Generating clear and accurate explanations can be difficult when multiple recommendation models are combined.
 
-## 7. Ethical Analysis: Experimental Results
+## 8. Ethical Analysis: Experimental Results
 
 ### 7.1 Popularity Bias Results
 
@@ -205,7 +243,7 @@ The diversity-oriented approach also does not guarantee that users will prefer t
 
 Further experiments with real user interactions would be necessary to evaluate the long-term effects of recommendation diversity.
 
-## 8. Production Environment: Challenges and Solutions
+## 9. Production Environment: Challenges and Solutions
 
 A recommendation system in a production environment must provide recommendations quickly, handle multiple users, and maintain reliable performance.
 
@@ -273,7 +311,7 @@ The recommendation service may become unavailable because of server failures, so
 
 Monitoring and fallback mechanisms require additional development and maintenance.
 
-## 9. Production Monitoring and Evaluation
+## 10. Production Monitoring and Evaluation
 
 After deployment, the recommendation system should be monitored continuously.
 
@@ -331,9 +369,9 @@ Business metrics require real user interaction data. Production monitoring also 
 
 The production monitoring methods described in this section are proposed practices; a live production deployment has not been implemented in this project.
 
-## 10. Conclusion
+## 11. Conclusion
 
-This project implements four recommendation approaches: Content-Based Filtering, Collaborative Filtering, Popularity-Based Recommendation, and Hybrid Recommendation.
+This project implements five recommendation approaches, including the Two-Tower neural model: Content-Based Filtering, Collaborative Filtering, Popularity-Based Recommendation, and Hybrid Recommendation.
 
 It also includes a Cold Start simulation and an ethical analysis of popularity bias and recommendation diversity.
 

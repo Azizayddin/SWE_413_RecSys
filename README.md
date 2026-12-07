@@ -1,122 +1,51 @@
 # Movie Recommendation System
 
-## 1. Project Overview
+**A Python-based Movie Recommendation System using the MovieLens Latest-Small Dataset**
 
-This project implements a Movie Recommendation System using the MovieLens dataset.
+**GitHub Repository:** [SWE_Prime_413](https://github.com/Azizayddin/SWE_Prime_413)
 
-The main goal is to explore and compare different recommendation techniques and understand how they can be used to provide personalized movie recommendations.
+---
 
-The project implements four recommendation approaches:
+## Table of Contents
 
-- Content-Based Filtering
-- Collaborative Filtering
-- Popularity-Based Recommendation
-- Hybrid Recommendation
+- [Abstract](#abstract)
+- [1. Introduction](#1-introduction)
+- [2. Dataset Description and Preparation](#2-dataset-description-and-preparation)
+- [3. System Architecture and Implementation](#3-system-architecture-and-implementation)
+  - [3.1 Data Processing](#31-data-processing)
+  - [3.2 Content-Based Filtering](#32-content-based-filtering)
+  - [3.3 User-Based Collaborative Filtering](#33-user-based-collaborative-filtering)
+  - [3.4 Popularity-Based Recommendation](#34-popularity-based-recommendation)
+  - [3.5 Hybrid Recommendation](#35-hybrid-recommendation)
+  - [3.6 Modern Approach: Two-Tower Model](#36-modern-approach-two-tower-model)
+- [4. Cold-Start Strategy](#4-cold-start-strategy)
+- [5. Evaluation Methodology and Results](#5-evaluation-methodology-and-results)
+- [6. Ethical Analysis and Diversity](#6-ethical-analysis-and-diversity)
+- [7. Production Considerations](#7-production-considerations)
+- [8. Limitations](#8-limitations)
+- [9. Future Work](#9-future-work)
+- [10. Conclusion](#10-conclusion)
+- [References](#references)
 
-It also includes a Cold Start solution, ethical analysis, model evaluation, and a comparison of recommendation approaches.
+---
 
-## 2. Dataset
+## Abstract
 
-The project uses the **MovieLens Latest Small Dataset** provided by GroupLens.
+This project presents an offline Movie Recommendation System developed using Python and the MovieLens Latest-Small dataset.
 
-Dataset information:
+Five recommendation approaches are implemented:
 
-- 9,742 movies
-- 100,836 ratings
-- 610 users
-- 19 movie genres
+1. Content-Based Filtering
+2. User-Based Collaborative Filtering
+3. Popularity-Based Recommendation
+4. Hybrid Recommendation
+5. Two-Tower Neural Recommendation
 
-The dataset includes movie information, user ratings, and movie genres.
+The project also includes a PyTorch Two-Tower neural model, genre-feature preprocessing, a simulated cold-start strategy, popularity analysis, diversity analysis, and model evaluation.
 
-Dataset files used:
+The dataset contains 9,742 movies, 100,836 ratings, and 610 users.
 
-- `movies.csv`
-- `ratings.csv`
-
-## 3. Recommendation Models
-
-### 3.1 Content-Based Filtering
-
-This model recommends movies based on similarities between movie genres.
-
-Cosine similarity is used to calculate the similarity between movies.
-
-**Strength:** Recommends movies with similar characteristics.
-
-**Limitation:** Recommendations are limited by the available movie features.
-
-### 3.2 Collaborative Filtering
-
-This model uses user rating patterns to identify users with similar preferences.
-
-User-based cosine similarity is used to generate recommendations.
-
-**Strength:** Uses preferences of similar users.
-
-**Limitation:** Suffers from cold-start and data sparsity problems.
-
-### 3.3 Popularity-Based Recommendation
-
-This model recommends movies based on average ratings and rating counts.
-
-A Bayesian weighted rating score is used to rank movies.
-
-**Strength:** Provides recommendations even when personalized user information is unavailable.
-
-**Limitation:** May lack personalization and favor popular movies.
-
-### 3.4 Hybrid Recommendation
-
-The Hybrid model combines Content-Based Filtering and Collaborative Filtering.
-
-The current implementation combines content similarity and collaborative scores using equal weights.
-
-**Strength:** Combines movie characteristics with user preferences.
-
-**Limitation:** More complex than individual recommendation approaches.
-
-## 4. Cold Start Solution
-
-The project includes a Cold Start simulation for new users who have no rating history.
-
-A new user selects favorite genres, such as Comedy and Animation.
-
-The system then:
-
-1. Finds movies matching the selected genres.
-2. Calculates average ratings and rating counts.
-3. Filters movies with at least 10 ratings.
-4. Ranks the matching movies.
-5. Recommends the top 10 movies.
-
-This approach provides initial recommendations without requiring previous user ratings.
-
-## 5. Ethical Analysis
-
-The project examines ethical challenges in recommendation systems.
-
-### Popularity Bias
-
-The system identifies the most rated movies to examine how popular movies may dominate recommendations.
-
-### Filter Bubble
-
-The project compares standard recommendations with diversity-oriented recommendations.
-
-In the experiment:
-
-- Standard recommendations contain 9 different genres.
-- Diversity-oriented recommendations contain 13 different genres.
-
-The diversity-oriented approach increases genre coverage.
-
-The experiment also discusses user privacy and recommendation transparency.
-
-## 6. Model Evaluation
-
-The Collaborative Filtering model is evaluated using an 80% training and 20% testing split.
-
-Evaluation results:
+The reported Collaborative Filtering evaluation results are:
 
 | Metric | Result |
 |---|---:|
@@ -124,187 +53,251 @@ Evaluation results:
 | Precision@10 | 0.5551 |
 | Recall@10 | 0.6829 |
 
-These metrics provide an initial evaluation of prediction accuracy and recommendation relevance.
+The diversity experiment increased genre coverage from 9 to 13 genres in a simulated top-10 recommendation list.
 
-**Evaluation note:** Precision@10 and Recall@10 are calculated by ranking held-out test interactions, not the entire catalog of unseen movies. Therefore, they represent a limited candidate-set evaluation.
+This project is an offline prototype designed to demonstrate and compare different recommendation techniques.
 
-## 7. Model Comparison
+---
 
-The project compares four recommendation approaches based on their strengths and limitations.
+## 1. Introduction
 
-| Model | Strength | Limitation |
-|---|---|---|
-| Content-Based | Uses movie genres | Limited movie features |
-| Collaborative Filtering | Uses similar users' preferences | Cold start and data sparsity |
-| Popularity-Based | Recommends popular movies | Limited personalization |
-| Hybrid | Combines multiple approaches | Increased complexity |
+Movie recommendation systems help users discover films based on movie characteristics, user preferences, and rating patterns.
 
-A comparison visualization is generated by the model comparison script.
+The main objective of this project is to develop and analyze different recommendation approaches using Python and real-world movie-rating data.
 
-### Model Comparison Visualization
+The system explores how content information, collaborative user behaviour, popularity, and hybrid techniques can be used to generate movie recommendations.
 
-![Movie Recommendation Models Comparison](model_comparison.png)
+---
 
-### Ethical Analysis Visualization
+## 2. Dataset Description and Preparation
 
-![Popularity Bias Analysis](ethical_analysis.png)
+The project uses the **MovieLens Latest-Small** dataset provided by GroupLens Research.
 
+### Dataset Statistics
 
-## 8. Production Considerations
+| Dataset Element | Records |
+|---|---:|
+| Movies | 9,742 |
+| Ratings | 100,836 |
+| Users | 610 |
+| Tags | 3,683 |
+| External Links | 9,742 |
+| Genre Labels | 19 |
 
-The project also discusses challenges that may occur in a production recommendation system:
+### Main Dataset Files
 
-- Slow response times
-- Scalability
-- Data quality
-- Service reliability
-- User privacy
+- `movies.csv`: Movie IDs, titles, and genres.
+- `ratings.csv`: User ratings and timestamps.
+- `tags.csv`: User-generated movie tags.
+- `links.csv`: External movie database identifiers.
 
-Possible solutions include caching, precomputing similarities, data validation, logging, and monitoring.
+### Data Preprocessing
 
-Suggested monitoring metrics include:
+The preprocessing workflow includes:
 
-- RMSE, Precision@10, and Recall@10
-- Click-Through Rate (CTR)
-- User engagement
-- User retention
-- Response time
-- Error rate and service availability
+- Loading movie and rating data using Pandas.
+- Checking missing values and dataset dimensions.
+- Extracting movie genres.
+- Converting genre labels into binary features using `MultiLabelBinarizer`.
+- Saving the processed dataset as `movies_processed.csv`.
 
-**Note:** This project is an offline prototype. Production deployment and real-time user monitoring have not been implemented.
+---
 
-## 9. Project Structure
+## 3. System Architecture and Implementation
 
-```text
-Movie-Recommendation-System/
-│
-├── data/
-│   ├── ml-latest-small/
-│   │   ├── movies.csv
-│   │   ├── ratings.csv
-│   │   ├── links.csv
-│   │   └── tags.csv
-│   │
-│   └── movies_processed.csv
-│
-├── notebooks/
-│
-├── src/
-│   ├── main.py
-│   ├── data_processing.py
-│   ├── preprocessing.py
-│   ├── content_based.py
-│   ├── collaborative_filtering.py
-│   ├── popularity_based.py
-│   ├── hybrid_recommendation.py
-│   ├── evaluation.py
-│   ├── model_comparison.py
-│   ├── cold_start.py
-│   └── ethical_analysis.py
-│
-├── requirements.txt
-├── README.md
-├── MODEL_ANALYSIS.md
-├── model_comparison.png
-├── ethical_analysis.png
-└── .gitignore
-```
+The system implements four recommendation approaches.
 
-## 10. Installation and Setup
+### 3.1 Data Processing
 
-### Requirements
+Movie and rating data are loaded from CSV files. Movie genres are transformed into numerical features for content-based recommendations.
 
-- Python 3.10 or higher
-- pip
-- Virtual environment
+### 3.2 Content-Based Filtering
 
-### Step 1: Clone the Repository
+This approach recommends movies based on genre similarity.
 
-```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd Movie-Recommendation-System
-```
+- Uses multi-hot genre vectors.
+- Calculates cosine similarity between movies.
+- Excludes the selected movie from its own recommendation list.
 
-Replace `YOUR_GITHUB_REPOSITORY_URL` with your actual GitHub repository URL.
+### 3.3 User-Based Collaborative Filtering
 
-### Step 2: Create a Virtual Environment
+This method uses similarities between users to generate recommendations.
 
-```bash
-python3 -m venv venv
-```
+- Creates a user-item rating matrix.
+- Calculates user-user cosine similarity.
+- Selects the five most similar users.
+- Aggregates neighbour ratings to rank unseen movies.
 
-Activate it on macOS or Linux:
+### 3.4 Popularity-Based Recommendation
 
-```bash
-source venv/bin/activate
-```
+This approach ranks movies using a Bayesian weighted rating.
 
-### Step 3: Install Dependencies
+It considers:
 
-```bash
-pip install -r requirements.txt
-```
+- Average movie rating.
+- Number of ratings.
+- Overall dataset average.
+- A minimum rating-count threshold based on the 60th percentile.
 
-### Step 4: Prepare the Dataset
+### 3.5 Hybrid Recommendation
 
-Download the MovieLens Latest Small Dataset from GroupLens and extract the files into:
+The Hybrid model combines Content-Based and Collaborative Filtering scores.
 
-```text
-data/ml-latest-small/
-```
+The implemented formula is:
 
-Make sure that `movies.csv` and `ratings.csv` are available in this folder.
+`Hybrid Score = 0.5 × Content Score + 0.5 × Collaborative Score`
 
-### Step 5: Run the Project
+This approach combines movie genre information with user rating behaviour.
 
-Run individual modules from the project root directory.
+---
 
-For example:
+### 3.6 Modern Approach: Two-Tower Model
 
-```bash
-python3 src/data_processing.py
-python3 src/preprocessing.py
-python3 src/content_based.py
-python3 src/collaborative_filtering.py
-python3 src/popularity_based.py
-python3 src/hybrid_recommendation.py
-python3 src/evaluation.py
-python3 src/model_comparison.py
-python3 src/cold_start.py
-python3 src/ethical_analysis.py
-```
+To add a modern neural recommendation approach, the project includes a Two-Tower model implemented with PyTorch in `src/two_tower.py`.
 
-## 11. Technologies Used
+The architecture contains separate user and movie towers. Each tower uses an embedding layer and a neural-network component to learn a dense representation for its entity. The recommendation score is calculated as the dot product between the user embedding and the movie embedding.
 
-- Python
-- Pandas
-- NumPy
-- Scikit-learn
-- Matplotlib
-- Seaborn
+**Implementation configuration (as reported for this project):**
 
-## 12. Future Improvements
+| Setting | Value |
+|---|---|
+| Framework | PyTorch |
+| Embedding dimension | 32 |
+| Optimizer | Adam |
+| Learning rate | 0.01 |
+| Training epochs | 5 |
+| Training objective | Mean Squared Error (MSE) loss |
 
-Possible future improvements include:
+The model is trained on MovieLens rating data to predict user ratings. For recommendation generation, it scores movies for a selected user, excludes movies already rated by that user, and ranks the remaining candidates to produce a top-N list.
 
-- Adding a graphical user interface.
-- Collecting real user preferences through an onboarding survey.
-- Using additional movie features such as descriptions and actors.
-- Improving recommendation diversity.
-- Implementing more advanced collaborative filtering algorithms.
-- Deploying the system as a web application.
-- Adding real-time monitoring and user feedback.
+**Results and reporting note:** The implementation successfully generated ranked top-N recommendations for a user. No numerical evaluation metrics for the Two-Tower model (such as RMSE, Precision@10, or Recall@10) were supplied with this update; therefore, the Collaborative Filtering metrics reported in Section 5 must not be attributed to the Two-Tower model. A controlled comparison using the same train/test split and candidate set remains future work.
 
-## 13. Conclusion
+## 4. Cold-Start Strategy
 
-This project demonstrates different approaches to movie recommendation systems and compares their strengths and limitations.
+The project includes a simulated cold-start strategy for users without an existing rating history.
 
-It also explores cold-start problems, ethical challenges, recommendation diversity, and evaluation metrics.
+The experiment uses Comedy and Animation as example preferences.
 
-The project provides a foundation for understanding how recommendation systems can be developed, evaluated, and improved.
+Movies are filtered according to the selected genres and a minimum threshold of 10 ratings. The remaining movies are ranked by average rating and rating count.
 
-## 14. Dataset Reference
+This provides an initial recommendation method for new users.
 
-Harper, F. M., & Konstan, J. A. (2015). The MovieLens Datasets: History and Context. *ACM Transactions on Interactive Intelligent Systems*, 5(4).
+---
 
-Dataset provider: GroupLens Research, University of Minnesota.
+## 5. Evaluation Methodology and Results
+
+Collaborative Filtering is evaluated using an 80/20 train-test split with `random_state=42`.
+
+The evaluation uses:
+
+- Root Mean Squared Error (RMSE)
+- Precision@10
+- Recall@10
+
+### Reported Results
+
+| Metric | Result |
+|---|---:|
+| RMSE | 0.9764 |
+| Precision@10 | 0.5551 |
+| Recall@10 | 0.6829 |
+
+**Note:** These are the results reported in the project documentation. Precision@10 and Recall@10 are calculated using held-out test interactions rather than the full catalogue of unseen movies.
+
+---
+
+## 6. Ethical Analysis and Diversity
+
+The project examines popularity bias, genre diversity, privacy, and recommendation transparency.
+
+### Popularity Bias
+
+The analysis identifies highly rated and frequently rated movies, including:
+
+- Forrest Gump (1994)
+- The Shawshank Redemption (1994)
+- Pulp Fiction (1994)
+
+### Genre Diversity
+
+A diversity-oriented recommendation experiment compares standard and diversity-based top-10 lists.
+
+| Recommendation Strategy | Genre Coverage |
+|---|---:|
+| Standard Top-10 | 9 |
+| Diversity-Oriented Top-10 | 13 |
+
+The experiment demonstrates how genre-aware selection can increase the variety of recommended movies.
+
+### Privacy and Transparency
+
+The project discusses the importance of protecting user preferences and explaining why particular movies are recommended.
+
+---
+
+## 7. Production Considerations
+
+Although the current project is an offline prototype, future production development could include:
+
+- Recommendation caching.
+- Precomputed similarity matrices.
+- Database integration.
+- Error logging and monitoring.
+- Data validation.
+- Performance optimization.
+- Privacy controls.
+- Recommendation explanations.
+
+These are proposed improvements and are not implemented production features.
+
+---
+
+## 8. Limitations
+
+The main limitations include:
+
+- Content-Based Filtering uses genre information only.
+- Collaborative Filtering is affected by data sparsity and cold start.
+- Popularity-Based Recommendation may reinforce popularity bias.
+- Hybrid recommendation uses fixed equal weights.
+- Cold-start handling is simulated rather than implemented as a user interface.
+- Ranking evaluation uses held-out test interactions instead of the full unseen-movie catalogue.
+- No live deployment or user study is included.
+
+---
+
+## 9. Future Work
+
+Potential improvements include:
+
+- Adding movie descriptions, keywords, actors, and directors.
+- Testing alternative collaborative filtering algorithms.
+- Optimizing hybrid model weights.
+- Implementing an interactive user onboarding interface.
+- Improving full-catalog recommendation evaluation.
+- Adding more diversity and novelty metrics.
+- Developing a web-based recommendation application.
+
+---
+
+## 10. Conclusion
+
+This project demonstrates five recommendation approaches using the MovieLens Latest-Small dataset, including a PyTorch Two-Tower neural model.
+
+Content-Based Filtering, Collaborative Filtering, Popularity-Based Recommendation, Hybrid Recommendation, and the Two-Tower model provide different ways to generate movie suggestions.
+
+The project also explores cold-start handling, popularity bias, genre diversity, and evaluation methodology.
+
+The results provide a foundation for further development and experimentation with recommendation systems.
+
+---
+
+## References
+
+1. Harper, F. M., & Konstan, J. A. (2015). *The MovieLens Datasets: History and Context*. ACM Transactions on Interactive Intelligent Systems, 5(4). https://doi.org/10.1145/2827872
+
+2. GroupLens Research. (2018). *MovieLens Latest-Small Dataset*. https://grouplens.org/datasets/movielens/
+
+3. Scikit-learn Documentation. https://scikit-learn.org/
+
+4. Pandas Documentation. https://pandas.pydata.org/docs/
